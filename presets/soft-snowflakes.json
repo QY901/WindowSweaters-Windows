@@ -1,0 +1,1 @@
+{"Version":2,"Width":32,"Stitch":4,"Pattern":"Snowflakes","DimInactive":true,"DefaultEnabled":true,"HideWhileResizing":false,"PauseOnFullscreen":true,"HotkeyEnabled":true,"BatterySaver":true,"Performance":"Balanced","Rules":[{"App":"explorer","ColorHex":"#65897A"},{"App":"code","ColorHex":"#788DA8"},{"App":"chrome","ColorHex":"#B89C72"}],"Excluded":[]}

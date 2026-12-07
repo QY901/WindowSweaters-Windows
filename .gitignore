@@ -1,0 +1,11 @@
+bin/
+obj/
+dist/
+portable/
+validation/
+data/
+.vs/
+*.user
+*.suo
+*.tmp
+*.log

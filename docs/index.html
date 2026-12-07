@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Window Sweaters for Windows — 给窗口穿件毛衣</title>
+  <style>
+    :root {
+      --bg: #FAF9F6;
+      --bg-alt: #F0F2F5;
+      --sage-bg: #E6ECF4;
+      --card: #FFFFFF;
+      --ink: #222D3D;
+      --muted: #5C6B80;
+      --pine: #2E4D7B;
+      --pine-hover: #213A5E;
+      --cinnabar: #C26B38;
+      --gold: #D89A4E;
+      --border: #D5DEE9;
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Microsoft YaHei UI", "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+    header {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(250, 249, 246, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav {
+      display: flex; align-items: center; justify-content: space-between;
+      height: 64px; gap: 16px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.05rem; color: var(--pine); text-decoration: none; }
+    .nav-right { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .nav-link { color: var(--muted); text-decoration: none; font-size: 0.92rem; padding: 6px 10px; border-radius: 8px; }
+    .nav-link:hover { color: var(--pine); background: var(--bg-alt); }
+    .lang-btn {
+      border: 1px solid var(--border); background: var(--card); color: var(--ink);
+      padding: 6px 12px; border-radius: 999px; cursor: pointer; font-size: 0.85rem; font-weight: 600;
+    }
+    .lang-btn:hover { border-color: var(--pine); color: var(--pine); }
+
+    .hero { padding: 56px 0 40px; display: grid; grid-template-columns: 1.05fr 1.15fr; gap: 36px; align-items: center; }
+    .badge-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+    .badge {
+      font-size: 0.78rem; font-weight: 600; padding: 4px 11px; border-radius: 999px;
+      background: var(--sage-bg); color: var(--pine);
+    }
+    .badge.warm { background: #FDF0E2; color: var(--cinnabar); }
+    h1 { font-size: clamp(2rem, 3.6vw, 2.85rem); line-height: 1.18; color: var(--pine); margin-bottom: 14px; letter-spacing: -0.02em; }
+    .hero p { font-size: 1.05rem; color: var(--muted); margin-bottom: 24px; max-width: 520px; }
+    .cta-row { display: flex; gap: 12px; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 12px 22px; border-radius: 12px; font-weight: 600; font-size: 0.95rem;
+      text-decoration: none; cursor: pointer; border: 1px solid transparent; transition: 0.15s ease;
+    }
+    .btn-primary { background: var(--pine); color: #FFFDF7; }
+    .btn-primary:hover { background: var(--pine-hover); transform: translateY(-1px); }
+    .btn-secondary { background: var(--card); color: var(--ink); border-color: var(--border); }
+    .btn-secondary:hover { border-color: var(--pine); }
+
+    /* Interactive Demo Card */
+    .demo-shell {
+      background: var(--sage-bg); border: 1px solid var(--border); border-radius: 20px;
+      padding: 20px; box-shadow: 0 14px 36px rgba(46, 77, 123, 0.10);
+    }
+    canvas#demoCanvas { width: 100%; height: auto; display: block; border-radius: 12px; }
+    .controls-bar {
+      margin-top: 14px; background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 12px;
+    }
+    .pattern-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+    .pill {
+      border: 1px solid var(--border); background: var(--bg); color: var(--ink);
+      padding: 5px 11px; border-radius: 999px; font-size: 0.82rem; cursor: pointer; font-weight: 500;
+    }
+    .pill.active { background: var(--pine); color: #FFFDF7; border-color: var(--pine); }
+    .sliders-row { display: grid; grid-template-columns: 1fr 1fr auto; gap: 14px; align-items: center; font-size: 0.85rem; }
+    .slider-group { display: flex; align-items: center; gap: 8px; }
+    .slider-group input[type=range] { flex: 1; accent-color: var(--pine); cursor: pointer; }
+    .toggle-label { display: flex; align-items: center; gap: 6px; cursor: pointer; user-select: none; color: var(--ink); }
+    .toggle-label input { accent-color: var(--pine); }
+
+    section { padding: 48px 0; }
+    .section-title { font-size: 1.65rem; color: var(--pine); margin-bottom: 8px; }
+    .section-sub { color: var(--muted); margin-bottom: 26px; font-size: 0.98rem; }
+
+    .bento { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 22px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .card-stat { font-size: 1.7rem; font-weight: 800; color: var(--pine); line-height: 1.1; }
+    .card h3 { font-size: 1.02rem; color: var(--ink); }
+    .card p { font-size: 0.9rem; color: var(--muted); }
+
+    .gallery { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; }
+    .swatch {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 14px; text-align: center; cursor: pointer; transition: 0.15s ease;
+    }
+    .swatch:hover { transform: translateY(-2px); border-color: var(--pine); }
+    .swatch canvas { width: 100%; height: auto; border-radius: 10px; display: block; margin-bottom: 8px; }
+    .swatch-name { font-weight: 700; font-size: 0.9rem; color: var(--ink); }
+    .swatch-tag { font-size: 0.78rem; color: var(--muted); }
+
+    .install-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    pre {
+      background: #1D2633; color: #E8EEF5; padding: 14px 16px; border-radius: 12px;
+      font-size: 0.84rem; overflow-x: auto; font-family: Consolas, "Cascadia Code", monospace;
+    }
+    .note-box {
+      margin-top: 18px; background: #FDF3E7; border: 1px solid #EBD4B7;
+      border-radius: 14px; padding: 16px 20px; font-size: 0.9rem; color: #6B4423;
+    }
+    footer {
+      border-top: 1px solid var(--border); padding: 28px 0 40px; margin-top: 24px;
+      color: var(--muted); font-size: 0.88rem; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+    }
+    footer a { color: var(--pine); text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+
+    @media (max-width: 920px) {
+      .hero { grid-template-columns: 1fr; }
+      .bento { grid-template-columns: repeat(2, 1fr); }
+      .gallery { grid-template-columns: repeat(2, 1fr); }
+      .install-grid { grid-template-columns: 1fr; }
+      .sliders-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a href="#" class="brand">
+        <svg width="26" height="26" viewBox="0 0 32 32" fill="none">
+          <circle cx="16" cy="16" r="13" fill="#3B5E8C"/>
+          <path d="M7 10C12 14 20 14 25 10M6 16C12 20 20 20 26 16M8 22C13 25 19 25 24 22M10 6L23 25M22 6L9 25" stroke="#F4EFE6" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+        <span>WindowSweaters-Windows <small>v0.1.0</small></span>
+      </a>
+      <div class="nav-right">
+        <a href="#features" class="nav-link" data-i18n="navFeatures">特性亮点</a>
+        <a href="#patterns" class="nav-link" data-i18n="navPatterns">花纹图鉴</a>
+        <a href="#install" class="nav-link" data-i18n="navInstall">下载与安装</a>
+        <button class="lang-btn" id="langToggle">English</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div>
+        <div class="badge-row">
+          <span class="badge">Windows 10 / 11</span>
+          <span class="badge">.NET Framework 4.8</span>
+          <span class="badge warm" data-i18n="badgeLicense">开源免费 · GPL-3.0</span>
+        </div>
+        <h1 data-i18n="heroTitle">给 Windows 窗口，穿件毛衣。</h1>
+        <p data-i18n="heroDesc">
+          用真实的针织纹理包裹你的每一个桌面窗口。鼠标穿透、不抢焦点、自动提取应用图标配色，让每天面对的屏幕多一点柔软与温度。
+        </p>
+        <div class="cta-row">
+          <a href="https://github.com/QY901/WindowSweaters-Windows/releases/download/v0.1.0/WindowSweaters-Windows-v0.1.0-win-portable.zip" class="btn btn-primary" data-i18n="ctaDownload">立即下载便携版</a>
+          <a href="#patterns" class="btn btn-secondary" data-i18n="ctaExplore">浏览 10 款花纹</a>
+        </div>
+      </div>
+
+      <div class="demo-shell">
+        <canvas id="demoCanvas" width="640" height="330"></canvas>
+        <div class="controls-bar">
+          <div class="pattern-pills" id="patternPills"></div>
+          <div class="sliders-row">
+            <label class="slider-group">
+              <span data-i18n="lblWidth">边框宽度</span>
+              <input type="range" id="widthRange" min="10" max="40" value="24" />
+              <strong id="widthVal">24 px</strong>
+            </label>
+            <label class="slider-group">
+              <span data-i18n="lblStitch">针脚大小</span>
+              <input type="range" id="stitchRange" min="4" max="10" value="6" />
+              <strong id="stitchVal">6 px</strong>
+            </label>
+            <label class="toggle-label">
+              <input type="checkbox" id="dimToggle" checked />
+              <span data-i18n="lblDim">淡化后台</span>
+            </label>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="features">
+      <h2 class="section-title" data-i18n="featTitle">为 Windows 桌面深度打磨</h2>
+      <p class="section-sub" data-i18n="featSub">不是整窗遮罩，而是基于 Win32 / DWM 与 GDI+ 的轻量四条分层画布。</p>
+      <div class="bento">
+        <div class="card">
+          <div class="card-stat">-95.7%</div>
+          <h3 data-i18n="f1Title">四条不重叠分层画布</h3>
+          <p data-i18n="f1Desc">以 4K、24px 边框估算，画布像素数据约为 1.4 MiB，而整窗约为 32.7 MiB；此数值并非进程总内存。</p>
+        </div>
+        <div class="card">
+          <div class="card-stat">40+</div>
+          <h3 data-i18n="f2Title">应用专属配色与取色</h3>
+          <p data-i18n="f2Desc">内置常见软件手选色盘，其余应用自动从 EXE 图标提取主色，并支持单应用独立规则。</p>
+        </div>
+        <div class="card">
+          <div class="card-stat">Win32</div>
+          <h3 data-i18n="f3Title">事件驱动拖动跟随</h3>
+          <p data-i18n="f3Desc">通过 DeferWindowPos 批量移动四边；事件异步投递，高速拖动可能短暂滞后。最大化与全屏时自动隐藏。</p>
+        </div>
+        <div class="card">
+          <div class="card-stat">中 / EN</div>
+          <h3 data-i18n="f4Title">双语面板与托盘直控</h3>
+          <p data-i18n="f4Desc">设置页、托盘菜单实时切换中英文；支持 Ctrl+Alt+S 全局暂停、快速切花纹与配置导入导出。</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="patterns">
+      <h2 class="section-title" data-i18n="patTitle">10 款针织花纹，随心换装</h2>
+      <p class="section-sub" data-i18n="patSub">点击任意花纹卡片即可在上方实时试穿；节日款（圣诞款 / 中国风款）推荐 32px 宽度与 4px 针脚。</p>
+      <div class="gallery" id="patternGallery"></div>
+    </section>
+
+    <section id="install">
+      <h2 class="section-title" data-i18n="instTitle">下载、安装与命令行</h2>
+      <p class="section-sub" data-i18n="instSub">需要 .NET Framework 4.8；免管理员权限、不联网、不注入第三方 DLL。</p>
+      <div class="install-grid">
+        <div class="card">
+          <h3 data-i18n="instPortable">方式一：免安装便携运行</h3>
+          <p data-i18n="instPortableDesc">解压后直接双击 WindowSweaters.exe 即可使用；也可放置 portable.flag 将配置保存在程序同目录。</p>
+          <pre>WindowSweaters.exe --background
+WindowSweaters.exe --pause
+WindowSweaters.exe --portable</pre>
+        </div>
+        <div class="card">
+          <h3 data-i18n="instScript">方式二：从源码构建</h3>
+          <p data-i18n="instScriptDesc">下载源码或克隆仓库，在根目录构建；构建后可运行 install-user.ps1 创建用户级安装。</p>
+          <pre>powershell -ExecutionPolicy Bypass -File .\build.ps1</pre>
+        </div>
+      </div>
+      <div class="note-box" data-i18n="smartScreenNote">
+        <strong>演示说明：</strong>本页画布为交互示意；实际渲染效果请查看仓库预览。程序为未签名的独立 Windows 适配版。
+      </div>
+    </section>
+  </main>
+
+  <footer class="container">
+    <div>WindowSweaters-Windows v0.1.0 · <a href="https://github.com/QY901/WindowSweaters-Windows">GitHub</a> · <a href="https://github.com/QY901/WindowSweaters-Windows/releases/tag/v0.1.0">Release</a> · <a href="https://github.com/QY901/WindowSweaters-Windows/blob/main/LICENSE">GPL-3.0</a> · <a href="https://github.com/QY901/WindowSweaters-Windows/blob/main/NOTICE.md">Attribution</a></div>
+    <div>
+      <span data-i18n="credit">灵感与设计参考自</span>
+      <a href="https://github.com/saragordic/window-sweaters" target="_blank" rel="noopener">Sara Gordic / Window Sweaters</a> · <a href="https://github.com/FelixKratz/JankyBorders">Felix Kratz / JankyBorders</a> · Unofficial Windows adaptation by QY901
+    </div>
+  </footer>
+
+  <script>
+    const PATTERNS = [
+      { id: "ByApp", zh: "按应用搭配", en: "Match each app", base: "#4F7562", accent: "#E7DFCA", accent2: "#D89A6C" },
+      { id: "Zigzag", zh: "奶油锯齿", en: "Zigzag", base: "#8B5E3C", accent: "#F2E9D8", accent2: "#D7B48A" },
+      { id: "Diamonds", zh: "菱形提花", en: "Diamonds", base: "#4A607A", accent: "#E8E3D5", accent2: "#8FA8C2" },
+      { id: "Checks", zh: "格纹", en: "Checks", base: "#7B5D72", accent: "#EDE6DF", accent2: "#A98CA0" },
+      { id: "Plain", zh: "素色针织", en: "Plain knit", base: "#8C7A4C", accent: "#A38F5E", accent2: "#73633B" },
+      { id: "Hearts", zh: "爱心提花", en: "Hearts", base: "#8A4F63", accent: "#F5E9EC", accent2: "#D98FA6" },
+      { id: "Snowflakes", zh: "雪花提花", en: "Snowflakes", base: "#467685", accent: "#F2F6F7", accent2: "#8EB7C4" },
+      { id: "Stripes", zh: "条纹", en: "Stripes", base: "#667A4D", accent: "#ECE8DA", accent2: "#95A879" },
+      { id: "Christmas", zh: "圣诞款", en: "Christmas", base: "#1F4B38", accent: "#F6F2E8", accent2: "#B1313F" },
+      { id: "Chinese", zh: "中国风款", en: "Chinese style", base: "#8C2224", accent: "#D9A84E", accent2: "#4A8B6F" }
+    ];
+
+    const I18N = {
+      zh: {
+        navFeatures: "特性亮点", navPatterns: "花纹图鉴", navInstall: "下载与安装",
+        badgeLicense: "开源免费 · GPL-3.0",
+        heroTitle: "给 Windows 窗口，穿件毛衣。",
+        heroDesc: "用真实的针织纹理包裹你的每一个桌面窗口。鼠标穿透、不抢焦点、自动提取应用图标配色，让每天面对的屏幕多一点柔软与温度。",
+        ctaDownload: "立即下载便携版", ctaExplore: "浏览 10 款花纹",
+        lblWidth: "边框宽度", lblStitch: "针脚大小", lblDim: "淡化后台",
+        featTitle: "为 Windows 桌面深度打磨",
+        featSub: "不是整窗遮罩，而是基于 Win32 / DWM 与 GDI+ 的轻量四条分层画布。",
+        f1Title: "四条不重叠分层画布", f1Desc: "以 4K、24px 边框估算，画布像素数据约为 1.4 MiB，而整窗约为 32.7 MiB；此数值并非进程总内存。",
+        f2Title: "应用专属配色与取色", f2Desc: "内置常见软件手选色盘，其余应用自动从 EXE 图标提取主色，并支持单应用独立规则。",
+        f3Title: "事件驱动拖动跟随", f3Desc: "通过 DeferWindowPos 批量移动四边；事件异步投递，高速拖动可能短暂滞后。最大化与全屏时自动隐藏。",
+        f4Title: "双语面板与托盘直控", f4Desc: "设置页、托盘菜单实时切换中英文；支持 Ctrl+Alt+S 全局暂停、快速切花纹与配置导入导出。",
+        patTitle: "10 款针织花纹，随心换装",
+        patSub: "点击任意花纹卡片即可在上方实时试穿；节日款（圣诞款 / 中国风款）推荐 32px 宽度与 4px 针脚。",
+        instTitle: "下载、安装与命令行",
+        instSub: "需要 .NET Framework 4.8；免管理员权限、不联网、不注入第三方 DLL。",
+        instPortable: "方式一：免安装便携运行",
+        instPortableDesc: "解压后直接双击 WindowSweaters.exe 即可使用；也可放置 portable.flag 将配置保存在程序同目录。",
+        instScript: "方式二：从源码构建",
+        instScriptDesc: "下载源码或克隆仓库，在根目录构建；构建后可运行 install-user.ps1 创建用户级安装。",
+        smartScreenNote: "<strong>演示说明：</strong>本页画布为交互示意；实际渲染效果请查看仓库预览。程序为未签名的独立 Windows 适配版。",
+        credit: "灵感与设计参考自"
+      },
+      en: {
+        navFeatures: "Features", navPatterns: "Patterns", navInstall: "Download",
+        badgeLicense: "Open Source · GPL-3.0",
+        heroTitle: "Sweaters for your Windows.",
+        heroDesc: "Dress every desktop window in cozy knitted borders. Click-through, zero focus stealing, and automatic app icon color sampling.",
+        ctaDownload: "Get Portable Edition", ctaExplore: "Browse 10 Patterns",
+        lblWidth: "Border", lblStitch: "Stitch", lblDim: "Dim inactive",
+        featTitle: "Crafted natively for Windows",
+        featSub: "Four non-overlapping layered strips powered by Win32, DWM and GDI+ instead of heavy full-window overlays.",
+        f1Title: "95.7% Smaller Surfaces", f1Desc: "Estimated pixel storage for 4K / 24px borders: 1.4 MiB versus 32.7 MiB for a full surface. This is not total process memory.",
+        f2Title: "App-Aware Palettes", f2Desc: "40+ curated app colorways plus automatic EXE icon sampling and per-app overrides.",
+        f3Title: "Event-Driven Following", f3Desc: "Batched strip movement follows asynchronous Win32 events; rapid motion can briefly lag. Borders hide on maximize or fullscreen.",
+        f4Title: "Bilingual & Tray Ready", f4Desc: "Instant Chinese/English switching, Ctrl+Alt+S global pause, quick pattern menu, and JSON presets.",
+        patTitle: "10 Knitted Patterns",
+        patSub: "Click any card to preview live above. Try 32px border width and 4px stitches for Christmas & Chinese style.",
+        instTitle: "Download & CLI",
+        instSub: "Requires .NET Framework 4.8; no admin rights, network calls or DLL injection.",
+        instPortable: "Option 1: Portable",
+        instPortableDesc: "Unzip and run WindowSweaters.exe directly. Add portable.flag to keep settings next to the EXE.",
+        instScript: "Option 2: Build from Source",
+        instScriptDesc: "Clone the repository or extract the source archive and build in its root. Optionally run install-user.ps1 afterwards.",
+        smartScreenNote: "<strong>About this demo:</strong> The canvas is an interactive illustration; see repository previews for actual app rendering. This unofficial Windows release is unsigned.",
+        credit: "Inspired by"
+      }
+    };
+
+    let state = { lang: "zh", pattern: "Diamonds", width: 24, stitch: 6, dim: true };
+
+    function roundRectPath(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    function drawKnitBorder(ctx, x, y, w, h, band, stitch, pat, dimmed) {
+      ctx.save();
+      roundRectPath(ctx, x - band, y - band, w + band * 2, h + band * 2, Math.min(18, band * 0.65 + 6));
+      ctx.clip();
+      ctx.fillStyle = pat.base;
+      ctx.fillRect(x - band, y - band, w + band * 2, h + band * 2);
+
+      const step = Math.max(4, stitch);
+      for (let py = y - band; py < y + h + band; py += step) {
+        for (let px = x - band; px < x + w + band; px += step) {
+          const ix = Math.floor((px - (x - band)) / step);
+          const iy = Math.floor((py - (y - band)) / step);
+          let col = pat.base;
+          if (pat.id === "Zigzag" && ((ix + iy) % 6 === 0 || (ix - iy + 60) % 6 === 0)) col = pat.accent;
+          else if (pat.id === "Diamonds" && (Math.abs((ix % 6) - 3) + Math.abs((iy % 6) - 3) === 2)) col = pat.accent;
+          else if (pat.id === "Checks" && ((Math.floor(ix / 2) + Math.floor(iy / 2)) % 2 === 0)) col = pat.accent;
+          else if (pat.id === "Stripes" && (iy % 3 === 0)) col = pat.accent;
+          else if (pat.id === "Snowflakes" && ((ix % 6 === 3 && iy % 6 === 3) || ((ix + iy) % 6 === 0 && ix % 2 === 0))) col = pat.accent;
+          else if (pat.id === "Hearts" && ((ix % 5 === 2 && iy % 4 === 1) || ((ix % 5 === 1 || ix % 5 === 3) && iy % 4 === 2))) col = pat.accent;
+          else if (pat.id === "ByApp" && ((ix + iy) % 4 === 0)) col = pat.accent;
+          else if (pat.id === "Christmas") {
+            if (iy === 0 || py > y + h + band - step * 1.4) col = pat.accent2;
+            else if ((ix % 6 === 3 && iy % 5 >= 1 && iy % 5 <= 3) || ((ix + iy) % 7 === 0)) col = pat.accent;
+          } else if (pat.id === "Chinese") {
+            if (iy === 0 || py > y + h + band - step * 1.4) col = pat.accent2;
+            else if (ix % 6 === 2 || ix % 6 === 3 || iy % 5 === 2) col = pat.accent;
+          }
+          ctx.fillStyle = col;
+          ctx.fillRect(px + 0.5, py + 0.5, step - 1.2, step - 1.2);
+          ctx.fillStyle = "rgba(255,255,255,0.14)";
+          ctx.fillRect(px + 0.5, py + 0.5, step * 0.4, step - 1.5);
+        }
+      }
+      if (dimmed) {
+        ctx.fillStyle = "rgba(249, 246, 239, 0.36)";
+        ctx.fillRect(x - band, y - band, w + band * 2, h + band * 2);
+      }
+      ctx.restore();
+
+      ctx.save();
+      roundRectPath(ctx, x, y, w, h, 10);
+      ctx.fillStyle = "#FFFDF7";
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function renderDemo() {
+      const canvas = document.getElementById("demoCanvas");
+      const ctx = canvas.getContext("2d");
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "#DCE4EE";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      const pat = PATTERNS.find(p => p.id === state.pattern) || PATTERNS[0];
+      const bgPat = state.pattern === "ByApp" ? { ...pat, base: "#4A607A", accent: "#E7DFCA" } : pat;
+      const band = Math.round(state.width * 0.72);
+
+      // Back window
+      drawKnitBorder(ctx, 320, 62, 276, 206, band, state.stitch, bgPat, state.dim);
+      ctx.fillStyle = "#5C6B80";
+      ctx.font = "bold 15px 'Microsoft YaHei UI', 'Segoe UI', sans-serif";
+      ctx.fillText(state.lang === "zh" ? "后台窗口 · 浏览器" : "Background · Browser", 344, 140);
+      ctx.font = "12px 'Microsoft YaHei UI', 'Segoe UI', sans-serif";
+      ctx.fillText(state.dim ? (state.lang === "zh" ? "已自动淡化配色" : "Dimmed automatically") : (state.lang === "zh" ? "保持全彩高亮" : "Full color active"), 344, 166);
+
+      // Front active window
+      drawKnitBorder(ctx, 42, 42, 316, 236, band, state.stitch, pat, false);
+      ["#C86D51", "#D8A657", "#628F77"].forEach((c, i) => {
+        ctx.beginPath(); ctx.arc(62 + i * 14, 62, 4, 0, Math.PI * 2); ctx.fillStyle = c; ctx.fill();
+      });
+      ctx.fillStyle = "#2E4D7B";
+      ctx.font = "bold 20px 'Microsoft YaHei UI', 'Segoe UI', sans-serif";
+      ctx.fillText(state.lang === "zh" ? pat.zh : pat.en, 64, 138);
+      ctx.fillStyle = "#5C6B80";
+      ctx.font = "13px 'Microsoft YaHei UI', 'Segoe UI', sans-serif";
+      ctx.fillText(`${state.width}px · ${state.stitch}px ${state.lang === "zh" ? "针脚 · 鼠标穿透" : "stitch · click-through"}`, 64, 168);
+    }
+
+    function renderGallery() {
+      const g = document.getElementById("patternGallery");
+      g.innerHTML = "";
+      PATTERNS.forEach(pat => {
+        const card = document.createElement("div");
+        card.className = "swatch";
+        card.onclick = () => {
+          state.pattern = pat.id;
+          if (pat.id === "Christmas" || pat.id === "Chinese") {
+            state.width = 32; state.stitch = 4;
+            document.getElementById("widthRange").value = 32;
+            document.getElementById("stitchRange").value = 4;
+            document.getElementById("widthVal").textContent = "32 px";
+            document.getElementById("stitchVal").textContent = "4 px";
+          }
+          syncPills(); renderDemo();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        };
+        const c = document.createElement("canvas");
+        c.width = 180; c.height = 120;
+        const ctx = c.getContext("2d");
+        ctx.fillStyle = "#EDF1F6"; ctx.fillRect(0, 0, 180, 120);
+        drawKnitBorder(ctx, 22, 20, 136, 80, 14, 4, pat, false);
+        const name = document.createElement("div");
+        name.className = "swatch-name";
+        name.textContent = state.lang === "zh" ? pat.zh : pat.en;
+        const tag = document.createElement("div");
+        tag.className = "swatch-tag";
+        tag.textContent = pat.id;
+        card.append(c, name, tag);
+        g.appendChild(card);
+      });
+    }
+
+    function syncPills() {
+      const box = document.getElementById("patternPills");
+      box.innerHTML = "";
+      PATTERNS.forEach(pat => {
+        const btn = document.createElement("button");
+        btn.className = "pill" + (state.pattern === pat.id ? " active" : "");
+        btn.textContent = state.lang === "zh" ? pat.zh : pat.en;
+        btn.onclick = () => { state.pattern = pat.id; syncPills(); renderDemo(); };
+        box.appendChild(btn);
+      });
+    }
+
+    function applyLang() {
+      const dict = I18N[state.lang];
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const k = el.getAttribute("data-i18n");
+        if (dict[k]) el.innerHTML = dict[k];
+      });
+      document.getElementById("langToggle").textContent = state.lang === "zh" ? "English" : "简体中文";
+      syncPills(); renderDemo(); renderGallery();
+    }
+
+    document.getElementById("langToggle").onclick = () => { state.lang = state.lang === "zh" ? "en" : "zh"; applyLang(); };
+    document.getElementById("widthRange").oninput = e => { state.width = +e.target.value; document.getElementById("widthVal").textContent = state.width + " px"; renderDemo(); };
+    document.getElementById("stitchRange").oninput = e => { state.stitch = +e.target.value; document.getElementById("stitchVal").textContent = state.stitch + " px"; renderDemo(); };
+    document.getElementById("dimToggle").onchange = e => { state.dim = e.target.checked; renderDemo(); };
+
+    applyLang();
+  </script>
+</body>
+</html>

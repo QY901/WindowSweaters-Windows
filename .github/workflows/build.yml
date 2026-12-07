@@ -1,0 +1,32 @@
+name: Build Windows Binary
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ 'v*' ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build WindowSweaters.exe
+        shell: powershell
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1
+      # Desktop verification is run locally on an interactive Windows desktop.
+      - name: Upload binary with license and attribution
+        uses: actions/upload-artifact@v4
+        with:
+          name: WindowSweaters-Windows-portable
+          path: |
+            portable/WindowSweaters.exe
+            portable/README.md
+            portable/LICENSE
+            portable/NOTICE.md
+          if-no-files-found: error
