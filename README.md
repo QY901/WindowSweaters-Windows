@@ -58,6 +58,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\package.ps1  # 生成发�
 
 如需写入开始菜单快捷方式，可在构建后运行 `install-user.ps1`；卸载时先退出程序，再运行安装目录下的 `uninstall-user.ps1`（默认保留个人配置）。
 
+运行 `powershell -NoProfile -ExecutionPolicy Bypass -File .\render-assets.ps1` 可重新生成介绍图至 `obj/asset-preview/`。图中的窗口内容为示意，针织边框由程序实际渲染器生成。
+
 ---
 
 ## 开源许可

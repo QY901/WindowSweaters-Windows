@@ -829,30 +829,7 @@ namespace WindowSweaters
         }
         private static void DrawGallery(string path)
         {
-            using (Bitmap image = new Bitmap(1440, 1300))
-            using (Graphics g = Graphics.FromImage(image))
-            using (Font title = new Font("Microsoft YaHei UI", 24, FontStyle.Bold))
-            using (Font label = new Font("Microsoft YaHei UI", 13))
-            using (SolidBrush ink = new SolidBrush(Color.FromArgb(61, 76, 62)))
-            {
-                g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAliasGridFit;
-                g.Clear(Color.FromArgb(240, 240, 229));
-                g.DrawString("十种搭配，让桌面柔软一点。", title, ink, 54, 33);
-                Color[] yarns = { Color.FromArgb(108, 143, 119), Color.FromArgb(186, 132, 98), Color.FromArgb(125, 136, 167), Color.FromArgb(160, 130, 151), Color.FromArgb(183, 155, 105), Color.FromArgb(172, 120, 133), Color.FromArgb(104, 146, 153), Color.FromArgb(143, 149, 104) };
-                for (int i = 0; i < Preferences.Patterns.Length; i++)
-                {
-                    int x = 78 + i % 4 * 348, y = 180 + i / 4 * 360;
-                    string pattern = KnitRenderer.PatternFor(Preferences.Patterns[i], "code");
-                    Color yarn = SeasonalThemes.IsTheme(pattern) ? SeasonalThemes.BaseColor(pattern) : yarns[i % yarns.Length];
-                    using (Bitmap border = KnitRenderer.Border(240, 180, 32, 9, yarn, pattern, 4, false)) g.DrawImageUnscaled(border, x - 32, y - 32);
-                    using (System.Drawing.Drawing2D.GraphicsPath rounded = KnitRenderer.Rounded(new RectangleF(x, y, 240, 180), 9))
-                    using (SolidBrush paper = new SolidBrush(Color.FromArgb(255, 252, 244))) g.FillPath(paper, rounded);
-                    g.DrawString(Preferences.PatternNames[i], label, ink, x + 36, y + 73);
-                    g.DrawString(Preferences.Patterns[i], label, ink, x + 35, y + 225);
-                }
-                g.DrawString("Window Sweaters for Windows 0.1.0 · 由实际程序渲染器生成", label, ink, 54, 1233);
-                image.Save(path, ImageFormat.Png);
-            }
+            ThemePreview.WriteGallery(path);
         }
         private static void DrawSample(Graphics g, int x, int y, int w, int h, Color color, string pattern, string title, string caption)
         {

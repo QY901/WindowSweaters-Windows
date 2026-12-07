@@ -24,7 +24,7 @@ foreach ($name in @('WindowSweaters.exe', 'README.md', 'LICENSE', 'NOTICE.md')) 
     Copy-Item -LiteralPath (Join-Path $PSScriptRoot ('portable/' + $name)) -Destination $portableRoot
 }
 Set-Content -LiteralPath (Join-Path $portableRoot 'SHA256SUMS.txt') -Encoding ASCII -Value ($exeHash + '  WindowSweaters.exe')
-foreach ($name in @('README.md', 'README.en.md', 'PORTABLE-README.md', 'CHANGELOG.md', 'LICENSE', 'NOTICE.md', '.gitignore', '.gitattributes', 'WindowSweaters.csproj', 'build.ps1', 'build-icon.ps1', 'verify.ps1', 'package.ps1', 'install-user.ps1', 'uninstall-user.ps1')) {
+foreach ($name in @('README.md', 'README.en.md', 'PORTABLE-README.md', 'CHANGELOG.md', 'LICENSE', 'NOTICE.md', '.gitignore', '.gitattributes', 'WindowSweaters.csproj', 'build.ps1', 'build-icon.ps1', 'render-assets.ps1', 'verify.ps1', 'package.ps1', 'install-user.ps1', 'uninstall-user.ps1')) {
     Copy-Item -LiteralPath (Join-Path $PSScriptRoot $name) -Destination $sourceRoot
 }
 foreach ($group in @(@{ Directory = 'src'; Filters = @('*.cs', 'app.manifest') }, @{ Directory = 'tests'; Filters = @('*.cs') }, @{ Directory = 'presets'; Filters = @('*.json') })) {

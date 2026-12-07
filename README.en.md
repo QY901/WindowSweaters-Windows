@@ -56,6 +56,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\package.ps1  # Build relea
 
 Run `install-user.ps1` after building to add a Start Menu shortcut, or `uninstall-user.ps1` (after exiting the app) to remove it while keeping your settings.
 
+Run `powershell -NoProfile -ExecutionPolicy Bypass -File .\render-assets.ps1` to regenerate the promotional images in `obj/asset-preview/`. Window contents are illustrative; knitted borders use the application's actual renderer.
+
 ---
 
 ## Scope & License
