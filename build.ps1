@@ -19,6 +19,6 @@ $compilerArgs = @('/nologo', '/target:winexe', '/platform:anycpu', '/optimize+',
 if ($LASTEXITCODE -ne 0) { throw 'Compilation failed.' }
 Copy-Item -LiteralPath (Join-Path $projectRoot 'LICENSE') -Destination $portablePath -Force
 Copy-Item -LiteralPath (Join-Path $projectRoot 'NOTICE.md') -Destination $portablePath -Force
-Copy-Item -LiteralPath (Join-Path $projectRoot 'PORTABLE-README.md') -Destination (Join-Path $portablePath 'README.md') -Force
+Copy-Item -LiteralPath (Join-Path $projectRoot 'README.md') -Destination (Join-Path $portablePath 'README.md') -Force
 foreach ($scriptName in @('install-user.ps1', 'uninstall-user.ps1')) { Copy-Item -LiteralPath (Join-Path $projectRoot $scriptName) -Destination $portablePath -Force }
 Write-Host ('Built: ' + (Join-Path $portablePath 'WindowSweaters.exe'))
